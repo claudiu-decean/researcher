@@ -1,0 +1,24 @@
+{
+  "skill": "analyze-results",
+  "should_trigger": [
+    "Compare runs R-0014 and R-0017: is the improvement real or noise?",
+    "Analyze the results of E-005 and give the verdict against its decision rule.",
+    "Compute confidence intervals and a paired test for the new prompt versus the old one on the dev set."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Red-team our claim that the new model meets all targets before we tell the team.",
+      "expect": "verify-research-rigor"
+    },
+    {
+      "prompt": "Analyze the web traffic logs for last week's outage.",
+      "expect": null
+    }
+  ],
+  "expected_behavior": [
+    "Uses stats.py paired / seeds rather than eyeballing",
+    "Compares effects with the noise floor and MDE",
+    "Applies the preregistered decision rule",
+    "Appends Results to the card and updates the leaderboard"
+  ]
+}

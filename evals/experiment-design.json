@@ -1,0 +1,24 @@
+{
+  "skill": "experiment-design",
+  "should_trigger": [
+    "Design an experiment to test whether label smoothing helps our classifier, with a clear decision rule.",
+    "Turn our assumptions into hypotheses and pick the next one to test.",
+    "Plan an ablation that removes the reranker from the best run."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Launch the three seeds for E-004 and log them.",
+      "expect": "experiment-run"
+    },
+    {
+      "prompt": "Design the database schema for user sessions.",
+      "expect": null
+    }
+  ],
+  "expected_behavior": [
+    "Ranks hypotheses by gain x probability / cost",
+    "Changes one scientific variable; separates nuisance and fixed variables",
+    "Writes prediction and decision rule before any run",
+    "Passes ledger.py check-card"
+  ]
+}

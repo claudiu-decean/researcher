@@ -1,0 +1,25 @@
+{
+  "skill": "frame-metrics",
+  "should_trigger": [
+    "Which metrics should we track for this study, and how do we combine them into one number for the leaderboard?",
+    "Define success criteria and a north-star metric for our retrieval experiments.",
+    "How do we score runs so latency is a hard limit but accuracy is what we optimise?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Set up the train/dev/test splits and check for leakage before we run anything.",
+      "expect": "frame-eval-protocol"
+    },
+    {
+      "prompt": "Plot the loss curves of last night's runs.",
+      "expect": null
+    }
+  ],
+  "expected_behavior": [
+    "Classifies metrics as primary, guardrail or diagnostic",
+    "Defines the global score as weighted progress from baseline to target",
+    "Writes metrics.json and validates it with ledger.py check-spec",
+    "Includes a Goodhart check",
+    "Stops for approval"
+  ]
+}

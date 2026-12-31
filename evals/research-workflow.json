@@ -1,0 +1,25 @@
+{
+  "skill": "research-workflow",
+  "should_trigger": [
+    "Get our intent classifier from 82% to 90% macro-F1 without increasing latency; run the research end to end.",
+    "/research reduce the cost per query of our RAG system by half while keeping answer accuracy",
+    "Resume the study reduce-llm-latency/2026-12-01-speculative-decoding and keep iterating until we hit the target."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Compute a paired confidence interval between run R-0012 and R-0015 on the dev scores.",
+      "expect": "analyze-results"
+    },
+    {
+      "prompt": "Write a unit test for the tokenizer's padding function.",
+      "expect": null
+    }
+  ],
+  "expected_behavior": [
+    "Creates or resumes a study under work/reports/<purpose>/<date>-<study> with study.py",
+    "Stops for approval after requirements and metrics",
+    "Freezes requirements, metrics and eval protocol before experimenting",
+    "Runs one hypothesis per iteration and follows ledger.py status",
+    "Ends with verification and a report"
+  ]
+}

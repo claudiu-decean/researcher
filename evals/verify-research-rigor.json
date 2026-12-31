@@ -1,0 +1,25 @@
+{
+  "skill": "verify-research-rigor",
+  "should_trigger": [
+    "Before we claim the target is met, red-team the best run for leakage and overfitting to dev.",
+    "Sanity check this result: our accuracy jumped 9 points overnight.",
+    "Review the study for cherry-picking, unfair baselines and metric gaming."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Write the final report for the study.",
+      "expect": "report-research"
+    },
+    {
+      "prompt": "Review this pull request for bugs.",
+      "expect": null
+    }
+  ],
+  "expected_behavior": [
+    "States the claim with numbers",
+    "Reconstructs how many dev configurations were tried",
+    "Re-runs cheap checks itself",
+    "Writes review-NNN.md with ranked findings",
+    "Records ledger.py event review"
+  ]
+}

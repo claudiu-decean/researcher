@@ -1,0 +1,14 @@
+{
+  "_doc": "Frozen metric spec. Edit names and numbers, keep the shape. See frame-metrics. 'baseline' is the measured baseline (run 0); 'target' comes from requirements.md.",
+  "metrics": [
+    {"name": "accuracy", "role": "primary", "direction": "max", "baseline": 0.70, "target": 0.80, "weight": 1,
+     "requirement": "R1", "how": "exact match on the dev split (eval-protocol.md)"},
+    {"name": "latency_ms_p95", "role": "guardrail", "direction": "min", "threshold": 300, "strict": false,
+     "requirement": "R2", "how": "p95 over 500 dev requests on the target hardware"},
+    {"name": "train_loss", "role": "diagnostic", "direction": "min", "how": "final training loss"}
+  ],
+  "global": {"name": "global_score", "cap": 1.0, "floor": -1.0},
+  "done": {"min_score": 1.0, "require_review": true, "require_test": true},
+  "plateau": {"window": 3, "min_gain": 0.02},
+  "budget": {"_doc": "max_runs counts training runs (a record with 5 seeds is 5)", "max_runs": 40, "max_gpu_hours": null, "max_usd": null}
+}

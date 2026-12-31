@@ -1,0 +1,24 @@
+{
+  "skill": "analyze-learnings",
+  "should_trigger": [
+    "E-006 was refuted. What did we learn and what should we try next?",
+    "Update the learnings playbook and re-rank the hypotheses after this experiment.",
+    "We have been stuck at 0.6 global score for three iterations; decide whether to pivot, survey or escalate."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Find recent papers explaining why curriculum learning stops helping at larger scale.",
+      "expect": "survey-literature"
+    },
+    {
+      "prompt": "Write a retrospective for the sprint.",
+      "expect": null
+    }
+  ],
+  "expected_behavior": [
+    "Every learning cites run ids and an effect with CI",
+    "Updates assumption beliefs and re-ranks hypotheses",
+    "Chooses refine, pivot, targeted survey, verify, stop or escalate",
+    "Promotes general learnings to the purpose"
+  ]
+}

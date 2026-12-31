@@ -1,0 +1,24 @@
+{
+  "skill": "meta-research-skills",
+  "should_trigger": [
+    "Add a new research skill for hyperparameter sweeps to the researcher pack.",
+    "Improve the survey-literature skill's description so it triggers more reliably.",
+    "Create a new agent role for the research pack that reviews eval datasets."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Run a literature survey on mixture-of-experts routing.",
+      "expect": "survey-literature"
+    },
+    {
+      "prompt": "Write a bash script to rename files.",
+      "expect": null
+    }
+  ],
+  "expected_behavior": [
+    "Follows docs/authoring-guide.md",
+    "Keeps the description short and within the listing budget",
+    "Writes an eval with a near miss",
+    "Runs validate.py, sync.py and the unit tests"
+  ]
+}

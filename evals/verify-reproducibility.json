@@ -1,0 +1,24 @@
+{
+  "skill": "verify-reproducibility",
+  "should_trigger": [
+    "Reproduce the best run from a clean checkout with new seeds.",
+    "Confirm the winning config on the locked test set.",
+    "Do the final verification of the study before we write it up."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Run E-009 with five seeds.",
+      "expect": "experiment-run"
+    },
+    {
+      "prompt": "Make the Docker build reproducible.",
+      "expect": null
+    }
+  ],
+  "expected_behavior": [
+    "Requires a passing rigor review first",
+    "Reruns at the recorded commit with new seeds",
+    "Uses the test split exactly once with --split test --verifies",
+    "Never tunes on the test result"
+  ]
+}

@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# Install the researcher pack into agent tools, globally (your home dir) or into a project.
+#
+#   install.sh --global  [--tools all|claude,codex,copilot,gemini] [--copy] [--backup] [--dry-run]
+#   install.sh --project <path> [--tools ...] [--link] [--backup] [--dry-run]
+#
+# Defaults: --global uses symlinks (a `git pull` here updates every tool);
+#           --project copies files (so teammates get them through git).
+# Existing files are never overwritten: identical ones are skipped, differing ones are
+# skipped with a warning, unless --backup is given (then moved to <path>.bak.<timestamp>).
+# Installed paths (and their source) are recorded in a manifest used by uninstall.sh.
+# Compatible with macOS bash 3.2.
+set -euo pipefail
+
+PACK="$(cd "$(dirname "$0")/.." && pwd)"
+MODE="" TARGET="" TOOLS="all" METHOD="" BACKUP=0 DRY_RUN=0
+
+usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --global) MODE=global; shift ;;
+    --project) MODE=project; TARGET="${2:?--project needs a path}"; shift 2 ;;
+    --tools) TOOLS="$2"; shift 2 ;;
+    --link) METHOD=link; shift ;;
+    --copy) METHOD=copy; shift ;;
+    --backup) BACKUP=1; shift ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    -h|--help) usage 0 ;;
+    *) echo "unknown argument: $1" >&2; usage 1 ;;
+  esac
+done
+[[ -n "$MODE" ]] || { echo "choose --global or --project <path>" >&2; usage 1; }
+[[ "$TOOLS" == all ]] && TOOLS="claude,codex,copilot,gemini"
+if [[ -z "$METHOD" ]]; then
+  if [[ $MODE == global ]]; then METHOD=link; else METHOD=copy; fi
+fi
+if [[ $MODE == global ]]; then
+  BASE="$HOME"; MANIFEST="$HOME/.researcher/manifest-global.txt"
+else
+  [[ -d "$TARGET" ]] || { echo "project path not found: $TARGET" >&2; exit 1; }
+  BASE="$(cd "$TARGET" && pwd)"; MANIFEST="$BASE/.researcher-manifest.txt"
+fi
+
+has_tool() { [[ ",$TOOLS," == *",$1,"* ]]; }
+
+# Map a project-relative destination to the real destination for this mode.
+dest_for() {
+  local rel="$1"
+  if [[ $MODE == project ]]; then echo "$BASE/$rel"; return; fi
+  case "$rel" in
+    .github/agents/*)  echo "$HOME/.copilot/agents/${rel#.github/agents/}" ;;
+    .github/prompts/*) echo "" ;;   # VS Code user prompts live in the editor profile; not installed globally
+    *)                 echo "$HOME/$rel" ;;
+  esac
+}
+
+python3 "$PACK/scripts/sync.py" >/dev/null   # make sure dist/ is fresh
+
+INSTALLED=() SKIPPED=0 TS="$(date +%Y%m%d%H%M%S)"
+
+same_content() { diff -rq "$1" "$2" >/dev/null 2>&1; }
+
+place() {  # place <src> <project-relative-dest>
+  local src="$1" rel="$2" dest
+  dest="$(dest_for "$rel")"
+  [[ -n "$dest" ]] || return 0
+  if [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; then
+    INSTALLED+=("$dest	$src"); return 0                 # already linked
+  fi
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    if [[ $METHOD == copy ]] && same_content "$src" "$dest"; then
+      INSTALLED+=("$dest	$src"); return 0               # identical copy
+    fi
+    if [[ $BACKUP -eq 1 ]]; then
+      echo "  backup $dest -> $dest.bak.$TS"
+      [[ $DRY_RUN -eq 1 ]] || mv "$dest" "$dest.bak.$TS"
+    else
+      echo "  skip   $dest (exists and differs; use --backup to replace)"
+      SKIPPED=$((SKIPPED + 1)); return 0
+    fi
+  fi
+  echo "  $METHOD   $dest"
+  if [[ $DRY_RUN -eq 0 ]]; then
+    mkdir -p "$(dirname "$dest")"
+    if [[ $METHOD == link ]]; then ln -s "$src" "$dest"; else cp -R "$src" "$dest"; fi
+  fi
+  INSTALLED+=("$dest	$src")
+}
+
+place_dist_dir() {  # place every file from dist/<reldir>
+  local reldir="$1" f
+  [[ -d "$PACK/dist/$reldir" ]] || return 0
+  for f in "$PACK/dist/$reldir"/*; do
+    place "$f" "$reldir/$(basename "$f")"
+  done
+}
+
+if [[ "$(git -C "$PACK" rev-parse --git-dir 2>/dev/null)" == *"/worktrees/"* ]]; then
+  echo "warning: installing from a linked worktree ($PACK); links break when it is cleaned up." >&2
+  echo "         Install from the main clone after the PR merges." >&2
+fi
+echo "researcher -> $MODE ($BASE) tools=$TOOLS method=$METHOD$([[ $DRY_RUN -eq 1 ]] && echo ' [dry-run]')"
+
+# Skills: Claude reads .claude/skills; Codex, Copilot and Gemini share .agents/skills.
+for skill in "$PACK"/skills/*/; do
+  skill="${skill%/}"; name="$(basename "$skill")"
+  has_tool claude && place "$skill" ".claude/skills/$name"
+  if has_tool codex || has_tool copilot || has_tool gemini; then
+    place "$skill" ".agents/skills/$name"
+  fi
+done
+
+if has_tool claude;  then place_dist_dir .claude/agents;  place_dist_dir .claude/commands; fi
+if has_tool codex;   then place_dist_dir .codex/agents; fi
+if has_tool copilot; then place_dist_dir .github/agents;  place_dist_dir .github/prompts; fi
+if has_tool gemini;  then place_dist_dir .gemini/agents;  place_dist_dir .gemini/commands; fi
+
+if [[ $DRY_RUN -eq 0 ]]; then
+  mkdir -p "$(dirname "$MANIFEST")"
+  touch "$MANIFEST"
+  printf '%s\n' ${INSTALLED[@]+"${INSTALLED[@]}"} | cat - "$MANIFEST" | sort -u > "$MANIFEST.tmp" && mv "$MANIFEST.tmp" "$MANIFEST"
+  # Pointer so skills (meta-research-skills, the loop script) can find this repo.
+  # Always the durable main clone: never a linked worktree that cleanup will delete.
+  POINTER_ROOT="$PACK"
+  common="$(git -C "$PACK" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+  [[ -n "$common" && -d "$common" ]] && POINTER_ROOT="$(cd "$common/.." && pwd)"
+  mkdir -p "$HOME/.researcher"
+  printf '%s\n' "$POINTER_ROOT" > "$HOME/.researcher/root"
+fi
+
+echo "done: ${#INSTALLED[@]} installed/up to date, $SKIPPED skipped. Manifest: $MANIFEST"
+if [[ $MODE == project ]]; then
+  echo "next: commit the new folders, then start a study with /research <goal>."
+fi
+if has_tool claude && { has_tool copilot; }; then
+  echo "note: Copilot also scans .claude/skills, so it may list each skill twice (same content)."
+fi

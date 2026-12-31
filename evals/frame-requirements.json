@@ -1,0 +1,25 @@
+{
+  "skill": "frame-requirements",
+  "should_trigger": [
+    "We want a better summarizer for support tickets. Help me pin down what 'better' means before we start experimenting.",
+    "Turn this goal into measurable research requirements: make our OCR model work on handwritten invoices.",
+    "What constraints and budget should this research study have? Goal: fine-tune a small model for SQL generation."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Define the metrics and a single global score for the approved requirements in requirements.md.",
+      "expect": "frame-metrics"
+    },
+    {
+      "prompt": "Write a PRD for the new billing settings page.",
+      "expect": null
+    }
+  ],
+  "expected_behavior": [
+    "Restates the goal and keeps it verbatim",
+    "Asks at most 5 questions with defaults",
+    "Every requirement has a numeric target",
+    "Lists constraints and non-goals",
+    "Stops for approval"
+  ]
+}

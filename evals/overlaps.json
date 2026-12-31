@@ -1,0 +1,10 @@
+{
+  "overlaps": [
+    {
+      "phrase": "reproduce",
+      "owner": "verify-reproducibility",
+      "other": "experiment-run",
+      "why": "running experiments vs the final clean-checkout rerun and locked-test check"
+    }
+  ]
+}

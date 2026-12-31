@@ -1,0 +1,25 @@
+{
+  "skill": "survey-literature",
+  "should_trigger": [
+    "Do a literature review on parameter-efficient fine-tuning for code models before we design experiments.",
+    "What is the state of the art for long-context retrieval, and which baselines should we beat?",
+    "We hit a plateau on data mixing; do a targeted search for related work explaining why."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Given the refuted hypotheses so far, decide whether we should pivot or refine.",
+      "expect": "analyze-learnings"
+    },
+    {
+      "prompt": "Summarize this PDF of our quarterly report.",
+      "expect": null
+    }
+  ],
+  "expected_behavior": [
+    "Writes the questions before searching",
+    "Uses lit_search.py search and snowball, logging queries in refs.json",
+    "Builds an evidence table with effect sizes and quality",
+    "States SOTA and the baseline to beat",
+    "Adds ranked hypotheses to hypotheses.md"
+  ]
+}

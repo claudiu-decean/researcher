@@ -1,0 +1,25 @@
+{
+  "skill": "frame-eval-protocol",
+  "should_trigger": [
+    "Before we start experimenting, set up a trustworthy evaluation with a locked test set and baselines.",
+    "Our dev scores might be contaminated; check for leakage between train and test and rebuild the eval split.",
+    "How many seeds do we need? Measure the noise floor of our baseline first."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Is the 1.2 point gain of R-0021 over R-0019 statistically significant?",
+      "expect": "analyze-results"
+    },
+    {
+      "prompt": "Install pytorch with CUDA 13.",
+      "expect": null
+    }
+  ],
+  "expected_behavior": [
+    "Defines train/dev/locked test splits matching deployment",
+    "Runs and records leakage checks",
+    "Logs baseline and noise-floor runs to the ledger",
+    "Computes the minimum detectable effect with stats.py mde",
+    "Freezes the study with study.py freeze"
+  ]
+}

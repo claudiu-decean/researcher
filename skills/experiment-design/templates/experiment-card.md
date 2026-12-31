@@ -1,0 +1,35 @@
+# E-NNN: <short title>
+
+- **Hypothesis:** H-NNN · **Tests assumption:** A-N · **Parent experiment:** <E-NNN or none>
+- **Date:** <YYYY-MM-DD> · **Metric spec hash:** <ledger.py check-spec> · **Status:** planned
+
+## Motivation
+<Which learning, paper or assumption led here, with ids (L-NN, P-NNN, A-N).>
+
+## Hypothesis
+<If we change X, then Y improves by about Z, because W.>
+
+## Prediction
+<Expected effect on the primary metric(s) and global score, with a range; what each guardrail does.>
+
+## Design
+- **Scientific variable (the one thing that changes):** <X: values>
+- **Nuisance variables (tuned per arm, budget):** <e.g. learning rate, 4 values each>
+- **Fixed variables:** <everything else, incl. data version and eval code commit>
+- **Baseline / control:** <run id>
+- **Seeds:** <k> · **Budget:** <GPU-hours / wall clock> · **Abort rule:** <e.g. loss NaN or dev score < baseline − 0.1 after 20% of steps>
+- **Smoke test:** <tiny run that proves the pipeline works end to end>
+
+## Decision rule
+- **Confirmed if:** <e.g. paired 95% CI of Δaccuracy above 0 and Δscore ≥ MDE, no guardrail breach>
+- **Refuted if:** <e.g. CI upper bound below the MDE>
+- **Inconclusive:** <otherwise; next step: more seeds / bigger effect / drop>
+
+<!-- Everything above is frozen once the first run starts. Append below only. -->
+
+## Results
+- **Runs:** <R-NNNN, …> · **Verdict:** <confirmed | refuted | inconclusive>
+- **Observed vs predicted:** <numbers with CI (stats.py)>
+- **Surprises:** <anything unexpected, incl. slices>
+- **Deviations from plan:** <none | what changed and why>
+- **Learnings added:** <L-NN>

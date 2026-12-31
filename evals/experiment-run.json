@@ -1,0 +1,24 @@
+{
+  "skill": "experiment-run",
+  "should_trigger": [
+    "Run experiment card E-007 with 3 seeds and log everything.",
+    "Start the training sweep from the card and record each run in the ledger, even the ones that crash.",
+    "Kick off the baseline eval and the noise-floor reruns."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Reproduce the best run from a clean checkout and score it on the locked test set.",
+      "expect": "verify-reproducibility"
+    },
+    {
+      "prompt": "Run the linter on the repo.",
+      "expect": null
+    }
+  ],
+  "expected_behavior": [
+    "Runs a smoke test first",
+    "Logs every run (FINISHED, FAILED, KILLED) with ledger.py log",
+    "Keeps the card's design and equal budgets",
+    "Regenerates leaderboard.md"
+  ]
+}
