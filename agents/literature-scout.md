@@ -1,7 +1,8 @@
 ---
 name: literature-scout
 description: >-
-  Literature scout that searches arXiv and Semantic Scholar, snowballs citations, reads papers and returns an evidence table with effect sizes. Use for broad or targeted literature surveys.
+  Searches arXiv and Semantic Scholar, snowballs citations, returns an
+  evidence table. Use for literature surveys.
 access: read-only
 web: true
 skills: [survey-literature]

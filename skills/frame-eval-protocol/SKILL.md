@@ -1,8 +1,8 @@
 ---
 name: frame-eval-protocol
 description: >-
-  Builds a trustworthy eval: splits, locked test set, leakage checks, baselines, noise floor, judge
-  calibration. Use before the first experiment or when the eval is in doubt.
+  Builds a trustworthy eval: splits, locked test, leakage checks, baselines,
+  noise floor. Use before experiments or if the eval is in doubt.
 license: MIT
 metadata:
   phase: frame

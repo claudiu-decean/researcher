@@ -1,8 +1,8 @@
 ---
 name: verify-reproducibility
 description: >-
-  Reruns the best run from a clean checkout with fresh seeds, then scores the locked test set once.
-  Use to reproduce a result, confirm on test, or verify a study.
+  Reruns the best run from a clean checkout with fresh seeds, then scores the
+  locked test set once. Use to reproduce a result or verify it.
 license: MIT
 metadata:
   phase: verify

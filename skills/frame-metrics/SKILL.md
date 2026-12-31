@@ -1,8 +1,8 @@
 ---
 name: frame-metrics
 description: >-
-  Maps requirements to primary, guardrail and diagnostic metrics plus one global score that ranks
-  runs. Use for metrics, success criteria, a north-star metric, or how to score runs.
+  Maps requirements to primary, guardrail and diagnostic metrics plus one
+  global score. Use for metrics, success criteria, or scoring runs.
 license: MIT
 metadata:
   phase: frame

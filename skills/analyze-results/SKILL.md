@@ -1,8 +1,8 @@
 ---
 name: analyze-results
 description: >-
-  Analyses runs with paired tests, confidence intervals, noise floor and error slices, updates the
-  leaderboard, records a verdict. Use to analyze results, compare runs, or test significance.
+  Compares runs with paired tests, CIs, noise floor and slices, then records a
+  verdict. Use to analyze results or test if a gain is real.
 license: MIT
 metadata:
   phase: analyze

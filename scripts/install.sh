@@ -129,6 +129,18 @@ if [[ $DRY_RUN -eq 0 ]]; then
 fi
 
 echo "done: ${#INSTALLED[@]} installed/up to date, $SKIPPED skipped. Manifest: $MANIFEST"
+if has_tool claude && [[ $DRY_RUN -eq 0 ]]; then
+  # Claude Code lists every pack's skills and commands, user and project, within ~1% of the context
+  # window (~8,000 chars at 200k); past that it drops descriptions.
+  listing="$(python3 -c 'import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1])
+from research_lib import installed_listing; print(installed_listing(*map(Path, sys.argv[2:])))' \
+    "$PACK/scripts" "$HOME" "$BASE" 2>/dev/null)" || listing=unknown
+  echo "listing: $listing chars of skill and command descriptions Claude Code loads here (all packs; budget ~8,000)"
+  if [[ $listing =~ ^[0-9]+$ && $listing -gt 8000 ]]; then
+    echo "warning: the skill listing is over budget, so Claude Code will drop some descriptions."
+    echo "  Install packs per repo (install.sh --project <repo>), or raise skillListingBudgetFraction in settings."
+  fi
+fi
 if [[ $MODE == project ]]; then
   echo "next: commit the new folders, then start a study with /research <goal>."
 fi

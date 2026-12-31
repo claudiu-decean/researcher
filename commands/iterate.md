@@ -1,5 +1,5 @@
 ---
-description: Run one research iteration (design, run, analyze, learn) on the top hypothesis
+description: Run one research iteration on the top hypothesis
 argument-hint: "<purpose/study> [H-id]"
 ---
 

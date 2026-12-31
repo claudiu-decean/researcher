@@ -1,8 +1,8 @@
 ---
 name: verify-research-rigor
 description: >-
-  Adversarial review of a research claim: leakage, dev overfitting, cherry-picking, p-hacking, weak
-  baselines, metric gaming, bugs. Use before claiming a target is met, or to sanity check a result.
+  Red-teams a research claim: leakage, dev overfitting, cherry-picking, weak
+  baselines. Use before claiming a target, or to sanity check.
 license: MIT
 metadata:
   phase: verify

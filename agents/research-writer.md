@@ -1,7 +1,8 @@
 ---
 name: research-writer
 description: >-
-  Research writer that turns a finished study into a clear, honest report with a reproducibility appendix. Use to write up or close a study.
+  Turns a finished study into an honest report with a reproducibility
+  appendix. Use to write up or close a study.
 access: read-write
 skills: [report-research]
 ---

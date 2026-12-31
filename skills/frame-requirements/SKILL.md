@@ -1,8 +1,8 @@
 ---
 name: frame-requirements
 description: >-
-  Turns a research goal into measurable requirements, constraints, budget and non-goals, then stops
-  for approval. Use when starting a study or the research target is vague.
+  Turns a research goal into measurable requirements, constraints and budget;
+  stops for approval. Use to start a study or pin down a goal.
 license: MIT
 metadata:
   phase: frame

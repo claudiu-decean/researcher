@@ -1,8 +1,8 @@
 ---
 name: experiment-run
 description: >-
-  Runs an experiment card reproducibly: smoke test, fixed budget, early abort, seeds, a ledger record
-  per run. Use to run training, evals or sweeps. Not for final checks (use verify-reproducibility).
+  Runs experiment cards with smoke test, seeds and ledger logging. Use to run
+  training or evals. Not for reruns (use verify-reproducibility).
 license: MIT
 metadata:
   phase: experiment

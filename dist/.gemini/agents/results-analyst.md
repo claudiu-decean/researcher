@@ -1,6 +1,6 @@
 ---
 name: results-analyst
-description: "Results analyst that compares runs with paired tests, confidence intervals and error slices and gives a verdict against the preregistered decision rule. Use after an experiment's runs are logged."
+description: "Read-only analyst: paired tests, CIs and slices, with a verdict against the decision rule. Use after runs are logged."
 kind: local
 tools:
   - read_file

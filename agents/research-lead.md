@@ -1,7 +1,8 @@
 ---
 name: research-lead
 description: >-
-  Research lead that runs a study end to end: framing gates, the experiment loop, delegation to scouts, analysts and critics, and the stop decision. Use to run or resume a research study.
+  Runs a study end to end: framing gates, experiment loop, delegation, stop
+  decision. Use to run or resume a study.
 access: read-write
 skills: [research-workflow, analyze-learnings]
 skills_on_demand: [frame-requirements, frame-metrics, frame-eval-protocol, experiment-design, experiment-run, report-research]

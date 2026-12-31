@@ -1,8 +1,8 @@
 ---
 name: report-research
 description: >-
-  Writes the final study report: results vs requirements, leaderboard, learnings, negative results,
-  limitations and a REFORMS reproducibility appendix. Use to write up or close a study.
+  Writes the study report: results vs requirements, leaderboard, learnings,
+  negative results, limitations. Use to write up or close a study.
 license: MIT
 metadata:
   phase: report

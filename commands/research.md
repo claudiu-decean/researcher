@@ -1,5 +1,5 @@
 ---
-description: "Run an AI research study end to end: requirements, metrics, eval protocol, survey, experiment loop, verification, report"
+description: Run an AI research study end to end
 argument-hint: "<research goal> or <purpose/study> to resume"
 ---
 

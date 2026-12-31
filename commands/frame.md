@@ -1,5 +1,5 @@
 ---
-description: Frame a research study (requirements, then metrics with a global score) and stop for approval
+description: Frame a study (requirements, metrics) and stop for approval
 argument-hint: "<research goal> or <purpose/study>"
 ---
 

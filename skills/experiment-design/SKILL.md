@@ -1,8 +1,8 @@
 ---
 name: experiment-design
 description: >-
-  Turns assumptions into ranked, falsifiable hypotheses and a preregistered experiment card (one
-  variable, controls, seeds, decision rule). Use to design an experiment or ablation.
+  Turns assumptions into ranked hypotheses and a preregistered experiment card
+  with a decision rule. Use to design an experiment or ablation.
 license: MIT
 metadata:
   phase: experiment

@@ -1,5 +1,5 @@
 ---
-description: Write the final (or interim) research report for a study
+description: Write the final or interim study report
 argument-hint: "<purpose/study>"
 ---
 
