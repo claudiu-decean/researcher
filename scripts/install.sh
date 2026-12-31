@@ -135,10 +135,19 @@ if has_tool claude && [[ $DRY_RUN -eq 0 ]]; then
   listing="$(python3 -c 'import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1])
 from research_lib import installed_listing; print(installed_listing(*map(Path, sys.argv[2:])))' \
     "$PACK/scripts" "$HOME" "$BASE" 2>/dev/null)" || listing=unknown
-  echo "listing: $listing chars of skill and command descriptions Claude Code loads here (all packs; budget ~8,000)"
+  if [[ $listing =~ ^[0-9]+$ ]]; then
+    echo "listing: $listing chars of skill and command descriptions Claude Code loads here (all packs; budget ~8,000)"
+  else
+    echo "listing: could not compute the skill listing (python3 failed); install is otherwise complete"
+  fi
   if [[ $listing =~ ^[0-9]+$ && $listing -gt 8000 ]]; then
     echo "warning: the skill listing is over budget, so Claude Code will drop some descriptions."
-    echo "  Install packs per repo (install.sh --project <repo>), or raise skillListingBudgetFraction in settings."
+    if [[ $MODE == global ]]; then
+      echo "  Install some packs per repo (install.sh --project <repo>), or raise skillListingBudgetFraction in settings."
+    else
+      echo "  Move a pack out of ~/.claude (that pack's uninstall.sh --global, then install it per repo), trim this repo's skills,"
+      echo "  or raise skillListingBudgetFraction in settings."
+    fi
   fi
 fi
 if [[ $MODE == project ]]; then

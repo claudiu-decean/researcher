@@ -1,7 +1,7 @@
 # Spec 1: listing diet for the researcher pack
 
 - **Status:** Approved (2026-12-31, with software_factory #24) · **Date:** 2026-12-31 · **Approver:** claudiu-decean
-- **Design:** shared with software_factory, `docs/specs/0000-listing-diet/design.md` in that repo (sources, options, decision A)
+- **Design:** shared with software_factory, `docs/specs/24-listing-diet/design.md` in that repo (sources, options, decision A)
 
 ## Problem
 With software_factory installed next to it, the combined skill and command listing is about 10,000 characters, above Claude Code's ~8,000 budget. This pack adds about 2,650 characters of skill descriptions, about 700 of command descriptions, and 1,224 of agent descriptions to every session. `validate.py` counts only skills (MAX_PACK_LISTING 2,600) and does not count commands or agents.
@@ -22,3 +22,4 @@ Body trimming (the largest body is 694 words, under the 900-word warning), Claud
 - Tests: 92 OK on Python 3.9.6 and the current Python; `sync.py --check` up to date.
 - Paired trigger evals vs main (2 runs, 13 skills, 130 probes, 0 errors): trigger rate 97.4% -> 100%, false triggers 0% -> 0%, no skill lost hits.
 - Both packs installed into a temp HOME: install.sh reports 7,105 chars combined (budget ~8,000).
+- Review 1 (request changes, 2 Major): validator crash on a SKILL.md without frontmatter, and no unit test for installed_listing; both fixed with tests, plus the Minor and nit findings. Focused paired eval after the experiment-run rewording: experiment-run 6/6 vs 6/6, verify-reproducibility 6/6 vs 6/6, no false triggers.

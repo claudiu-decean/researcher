@@ -151,7 +151,18 @@ def not_for_errors(descs: dict[str, str], overlaps: list[dict]) -> list[str]:
     """A 'Not for ...' clause costs listing space; keep it only where evals record a real overlap."""
     paired = {o["owner"] for o in overlaps} | {o["other"] for o in overlaps}
     return [f"{n}: 'Not for' clause, but the skill is in no evals/overlaps.json pair; drop it"
-            for n, d in sorted(descs.items()) if "Not for" in d and n not in paired]
+            for n, d in sorted(descs.items()) if re.search(r"\bnot for\b", d, re.I) and n not in paired]
+
+
+def skill_descs() -> "dict[str, str]":
+    """name -> description of every readable SKILL.md (broken ones are reported by validate_skills)."""
+    out = {}
+    for d in skill_dirs():
+        try:
+            out[d.name] = str(read_md(d / "SKILL.md")[0].get("description", ""))
+        except (OSError, FrontmatterError):
+            continue
+    return out
 
 
 def front_descs(folder: Path) -> dict[str, str]:
@@ -342,7 +353,7 @@ def validate_skills() -> set[str]:
     for e in listing_errors(descs, front_descs(COMMANDS)):
         err(SKILLS, e)
     for e in not_for_errors(descs, load_overlaps()):
-        err(OVERLAPS, e)
+        err(SKILLS / e.split(":", 1)[0] / "SKILL.md", e.split(": ", 1)[1])
     for e in overlap_errors(descs, load_overlaps()):
         err(OVERLAPS, e)
     for e in overlap_eval_errors(evals, load_overlaps()):
@@ -414,10 +425,8 @@ def main() -> int:
         print(f"ERROR {e}")
     for w in warnings:
         print(f"WARN  {w}")
-    skill_descs = {d.name: str(read_md(d / "SKILL.md")[0].get("description", "")) for d in skill_dirs()
-                   if (d / "SKILL.md").exists()}
     agents = sum(len(n) + len(d) for n, d in front_descs(AGENTS).items())
-    print(f"listing: {listing_total(skill_descs, front_descs(COMMANDS))} chars of skills and commands "
+    print(f"listing: {listing_total(skill_descs(), front_descs(COMMANDS))} chars of skills and commands "
           f"(max {MAX_PACK_LISTING}); agents {agents}")
     print(f"\n{len(skills)} skills, {len(md_files(AGENTS))} agents, {len(md_files(COMMANDS))} commands: "
           f"{len(errors)} errors, {len(warnings)} warnings")
