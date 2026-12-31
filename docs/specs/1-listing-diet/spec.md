@@ -1,6 +1,6 @@
 # Spec 1: listing diet for the researcher pack
 
-- **Status:** Draft · **Date:** 2026-12-31 · **Approver:** claudiu-decean
+- **Status:** Approved (2026-12-31, with software_factory #24) · **Date:** 2026-12-31 · **Approver:** claudiu-decean
 - **Design:** shared with software_factory, `docs/specs/0000-listing-diet/design.md` in that repo (sources, options, decision A)
 
 ## Problem
@@ -16,3 +16,9 @@ With software_factory installed next to it, the combined skill and command listi
 
 ## Non-goals
 Body trimming (the largest body is 694 words, under the 900-word warning), Claude-only frontmatter, and `!` injection (deferred to a Claude-only adapter in `dist/`).
+
+## Evidence (2026-12-31)
+- Validator: 0 errors, 0 warnings; listing 2,428 chars of skills and commands (was ~3,350); agents 895 (was 1,224).
+- Tests: 92 OK on Python 3.9.6 and the current Python; `sync.py --check` up to date.
+- Paired trigger evals vs main (2 runs, 13 skills, 130 probes, 0 errors): trigger rate 97.4% -> 100%, false triggers 0% -> 0%, no skill lost hits.
+- Both packs installed into a temp HOME: install.sh reports 7,105 chars combined (budget ~8,000).
