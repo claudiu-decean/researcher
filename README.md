@@ -50,10 +50,11 @@ Then, in the project: `/research <goal>` (Claude Code; on Codex `$research-workf
 Other commands: `/frame`, `/survey`, `/iterate`, `/leaderboard`, `/critique`, `/report`, `/research-loop`.
 Try it on [examples/toy-research](examples/toy-research/README.md) first: it needs no GPU.
 
-**Listing budget.** Agents list every installed skill in every session. This pack uses about 2,600
-characters. If you also install `software_factory` globally (about 7,000), together they exceed the
-8,000-character listing that Codex keeps and that Claude Code keeps on smaller context windows, so
-install this pack per project (`--project`) where research happens.
+**Listing budget.** Agents list every installed skill and command in every session. This pack uses
+about 2,400 characters (skills plus commands); with `software_factory` installed globally (about
+4,700) the two fit together under the ~8,000-character listing that Codex keeps and that Claude Code
+keeps on 200k context windows. `install.sh` prints the combined total of every installed pack and
+warns above 8,000; then install per project (`--project`) or raise `skillListingBudgetFraction`.
 
 ## Skills
 | Phase | Skill | What it does |

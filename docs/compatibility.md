@@ -52,11 +52,12 @@ fast, so re-check this page when a tool releases a major version, and update
   skills first. `skillListingBudgetFraction`,
   `SLASH_COMMAND_TOOL_CHAR_BUDGET`, and `skillListingMaxDescChars` change
   these limits ([Claude Code docs][claude-listing]).
-- **Listing budgets.** The listing is loaded in every session, so
-  `scripts/validate.py` caps descriptions at 500 characters (warning above
-  200) and this pack's whole listing at 2,600 characters, so it fits next to
-  other packs (such as software_factory) inside the 8,000-character Codex
-  fallback above.
+- **Listing budgets.** The listing is loaded in every session, and Claude
+  Code lists commands in it too. `scripts/validate.py` warns above 140
+  characters per skill description and fails above 200 (agents 120/160,
+  commands 60/90), and caps this pack's skills plus commands at 2,600
+  characters, so it fits next to other packs (such as software_factory)
+  inside the 8,000-character budget. `install.sh` prints the combined total.
 - **Gemini subagents** are enabled by default (disable with
   `experimental.enableAgents: false`).
 - **Copilot custom agents on GitHub.com** ignore `model`, `argument-hint`,
