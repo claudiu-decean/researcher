@@ -1,8 +1,8 @@
 ---
 name: research-workflow
 description: >-
-  Runs an AI research study end to end: frame, survey, experiment loop, verify, report, with gates and
-  state in work/reports. Use for /research, a research goal, or iterating to a target.
+  Runs an AI research study end to end through gated phases, state in
+  work/reports. Use for /research, a research goal, or a target.
 license: MIT
 metadata:
   phase: research

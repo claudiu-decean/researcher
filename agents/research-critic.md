@@ -1,7 +1,8 @@
 ---
 name: research-critic
 description: >-
-  Adversarial research reviewer that tries to break a claimed result: leakage, dev overfitting, selection, unfair baselines, metric gaming, bugs. Use before a target is declared met.
+  Read-only adversarial reviewer that tries to break a claimed result. Use
+  before a target is declared met.
 access: read-only
 skills: [verify-research-rigor]
 skills_on_demand: [analyze-results]

@@ -1,4 +1,5 @@
 """Pack-level rules: validator, listing and context budgets, adapters, single-owner procedures."""
+import os
 import subprocess
 import sys
 import tempfile
@@ -28,7 +29,28 @@ class ValidatorTest(unittest.TestCase):
         self.assertEqual(validate.description_errors("Does it. Use to run things."), [])
         self.assertTrue(validate.description_errors("Does it. Whenever."))
         self.assertTrue(validate.description_errors("Writes <x>. Use when asked."))
-        self.assertTrue(validate.description_warnings("a", "Use when " + "x" * 200))
+        self.assertTrue(validate.description_warnings("a", "Use when " + "x" * 132))
+        self.assertEqual(validate.description_warnings("a", "Use when " + "x" * 131), [])
+        self.assertTrue(validate.description_errors("Use when " + "x" * 192))   # spec 1 AC1: max 200
+
+    def test_short_agent_and_command_descriptions(self):   # spec 1 AC2
+        self.assertEqual(validate.short_desc_issues("agent", "x" * 120), ([], []))
+        self.assertTrue(validate.short_desc_issues("agent", "x" * 121)[1])
+        self.assertTrue(validate.short_desc_issues("agent", "x" * 161)[0])
+        self.assertEqual(validate.short_desc_issues("command", "x" * 60), ([], []))
+        self.assertTrue(validate.short_desc_issues("command", "x" * 61)[1])
+        self.assertTrue(validate.short_desc_issues("command", "x" * 91)[0])
+
+    def test_not_for_only_for_overlap_skills(self):   # spec 1 AC1
+        pairs = [{"phrase": "reproduce", "owner": "verify-reproducibility", "other": "experiment-run"}]
+        self.assertEqual(validate.not_for_errors({"experiment-run": "Use to run. Not for x (use y)."}, pairs), [])
+        self.assertTrue(validate.not_for_errors({"report-research": "Use to write. Not for x (use y)."}, pairs))
+        self.assertTrue(validate.not_for_errors({"report-research": "Use to write. not for x (use y)."}, pairs))
+        self.assertEqual(validate.not_for_errors({"report-research": "Cannot format. Use to write."}, pairs), [])
+
+    def test_listing_counts_commands(self):   # spec 1 AC3
+        self.assertEqual(validate.listing_total({"a": "xx"}, {"c": "yyy"}), 1 + 2 + 1 + 3)
+        self.assertTrue(validate.listing_errors({"a": "x" * 2000}, {"c": "y" * 700}))
 
     def test_sources_need_https_and_a_verified_date(self):
         self.assertEqual(validate.sources_errors({}), [])
@@ -45,12 +67,69 @@ class ValidatorTest(unittest.TestCase):
 
 
 class BudgetTest(unittest.TestCase):
+    def test_install_reports_combined_listing_and_warns(self):   # spec 1 AC4
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            other = home / ".claude/skills/other-skill"
+            other.mkdir(parents=True)
+            (other / "SKILL.md").write_text("---\nname: other-skill\ndescription: Other. Use for x.\n---\n")
+            env = dict(os.environ, HOME=str(home))
+            run = lambda: subprocess.run(["bash", str(ROOT / "scripts/install.sh"), "--global", "--tools", "claude"],
+                                         capture_output=True, text=True, env=env)
+            res = run()
+            self.assertEqual(res.returncode, 0, res.stderr)
+            line = next(l for l in res.stdout.splitlines() if l.startswith("listing:"))
+            self.assertGreater(int(line.split()[1]), len("other-skill") + len("Other. Use for x."))
+            self.assertNotIn("warning: the skill listing", res.stdout)
+            (other / "SKILL.md").write_text("---\nname: other-skill\ndescription: " + "y" * 9000 + "\n---\n")
+            res = run()
+            self.assertIn("warning: the skill listing", res.stdout)
+            self.assertIn("skillListingBudgetFraction", res.stdout)
+            repo = home / "repo"
+            repo.mkdir()
+            res = subprocess.run(["bash", str(ROOT / "scripts/install.sh"), "--project", str(repo), "--tools", "claude"],
+                                 capture_output=True, text=True, env=env)
+            self.assertIn("Move a pack out of ~/.claude", res.stdout)
+            self.assertNotIn("install.sh --project <repo>", res.stdout)
+
+    def test_installed_listing_dedupes_and_survives_bad_files(self):
+        from research_lib import installed_listing
+        with tempfile.TemporaryDirectory() as tmp:
+            user, proj = Path(tmp) / "u", Path(tmp) / "p"
+            def skill(base, name, front):
+                d = base / ".claude/skills" / name
+                d.mkdir(parents=True)
+                (d / "SKILL.md").write_bytes(front)
+            skill(user, "shared", b"---\nname: shared\ndescription: abc\n---\n")
+            skill(proj, "shared", b"---\nname: shared\ndescription: abcdefgh\n---\n")
+            skill(proj, "extra", b"---\nname: extra\ndescription: d\nwhen_to_use: ww\n---\n")
+            skill(proj, "broken", b"\xff\xfe not utf-8")
+            (proj / ".claude/commands").mkdir(parents=True)
+            (proj / ".claude/commands/go.md").write_text("---\ndescription: run\n---\nbody\n")
+            expected = (len("shared") + 3) + (len("extra") + len("d ww")) + len("broken") + (len("go") + 3)
+            self.assertEqual(installed_listing(user, proj), expected)
+            self.assertEqual(installed_listing(Path(tmp) / "missing"), 0)
+
+    def test_validator_summary_survives_a_skill_without_frontmatter(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "repo"
+            shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", "dist", ".claude"))
+            (copy / "skills/report-research/SKILL.md").write_text("no frontmatter\n")
+            res = subprocess.run([sys.executable, str(copy / "scripts/validate.py")], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 1)
+            self.assertNotIn("Traceback", res.stderr)
+            self.assertIn("listing:", res.stdout)
+
     def test_pack_listing_fits_its_share(self):
         descs = descriptions()
-        total = sum(len(n) + len(d) for n, d in descs.items())
-        self.assertLessEqual(total, validate.MAX_PACK_LISTING)
+        cmds = validate.front_descs(validate.COMMANDS)
+        self.assertLessEqual(validate.listing_total(descs, cmds), validate.MAX_PACK_LISTING)
         for name, desc in descs.items():
             self.assertLessEqual(len(desc), validate.WARN_DESC, name)
+        for kind, folder in (("agent", validate.AGENTS), ("command", validate.COMMANDS)):
+            for name, desc in validate.front_descs(folder).items():
+                self.assertEqual(validate.short_desc_issues(kind, desc), ([], []), name)
 
     def test_skill_bodies_are_lean(self):
         for d in skill_dirs():

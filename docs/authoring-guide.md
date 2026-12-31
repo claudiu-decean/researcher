@@ -18,8 +18,10 @@ to other packs. `scripts/validate.py` enforces the mechanical rules.
 
 ## 2. Descriptions decide triggering
 - Third person: what it does in one clause, then "Use when / for / to …" with words users type.
-- At most 200 characters (warning), 500 (error); no angle brackets. The whole pack stays under
-  2,600 characters of names plus descriptions, so it fits beside other packs in the listing budget.
+- Aim for 140 characters (warning above), at most 200 (error); agents 120/160, commands 60/90; no
+  angle brackets. Skills plus commands stay under 2,600 characters of names plus descriptions, so
+  the pack fits beside other packs in the listing budget. Keep the words the eval prompts use.
+- A "Not for" clause only for pairs in `evals/overlaps.json`.
 - One owner per trigger phrase; record shared phrases in `evals/overlaps.json`, and end the other
   description with "Not for … (use owner)".
 

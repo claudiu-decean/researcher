@@ -1,8 +1,8 @@
 ---
 name: analyze-learnings
 description: >-
-  Distils results into a learnings playbook, updates beliefs, and picks the next move: refine, pivot,
-  targeted survey, verify, stop or escalate. Use after each experiment or when stuck.
+  Distils results into a learnings playbook and picks the next move: refine,
+  pivot, survey, verify, stop. Use after an experiment or if stuck.
 license: MIT
 metadata:
   phase: analyze

@@ -1,8 +1,8 @@
 ---
 name: meta-research-skills
 description: >-
-  Creates or improves skills, agents and commands in the researcher pack, with evals and the
-  validator. Use for a new research skill or to improve a research skill.
+  Creates or improves this pack's skills, agents and commands, with evals. Use
+  for a new research skill or to improve one.
 license: MIT
 metadata:
   phase: meta

@@ -1,8 +1,8 @@
 ---
 name: survey-literature
 description: >-
-  Runs a systematic literature study (arXiv, Semantic Scholar, snowballing) into evidence, SOTA and
-  ideas; broad first, targeted when stuck. Use for literature review, related work, or SOTA.
+  Systematic literature study (arXiv, Semantic Scholar, snowballing) into
+  evidence and ideas. Use for a literature review, related work, SOTA.
 license: MIT
 metadata:
   phase: survey

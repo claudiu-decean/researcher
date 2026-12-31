@@ -1,5 +1,5 @@
 ---
-description: Show a study's leaderboard and how close the best run is to every target
+description: Show the leaderboard and distance to each target
 argument-hint: "<purpose/study>"
 ---
 

@@ -1,5 +1,5 @@
 ---
-description: Run a broad or targeted literature survey for a study
+description: Run a broad or targeted literature survey
 argument-hint: "[broad|targeted] <purpose/study> [question]"
 ---
 

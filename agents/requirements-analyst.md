@@ -1,7 +1,8 @@
 ---
 name: requirements-analyst
 description: >-
-  Research requirements analyst that turns a goal into measurable requirements, constraints and a metric spec with one global score. Use when framing a new study or its metrics.
+  Turns a research goal into measurable requirements and a metric spec with
+  one global score. Use to frame a study.
 access: read-write
 skills: [frame-requirements, frame-metrics]
 skills_on_demand: [frame-eval-protocol]

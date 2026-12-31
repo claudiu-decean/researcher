@@ -25,9 +25,11 @@ TARGET_LINES = 150
 # Every tool lists all skill names and descriptions in each session, so the listing
 # has a budget: Claude Code truncates past its listing budget, and Codex falls back
 # to names only past about 8,000 characters.
-MAX_DESC = 500
-# This pack is listed next to other packs (e.g. software_factory), so descriptions stay short.
-WARN_DESC = 200
+# This pack is listed next to other packs (e.g. software_factory) within Claude Code's ~8,000-char
+# listing, so descriptions stay short (spec 1, listing diet). Agents and commands are listed too.
+MAX_DESC = 200
+WARN_DESC = 140
+SHORT_DESC = {"agent": (120, 160), "command": (60, 90)}   # kind: (aim, max)
 # Agents often preview a long file; a Contents section shows them what else is in it.
 REF_TOC_LINES = 100
 MAX_LISTING = 8000
@@ -122,11 +124,64 @@ def reference_errors(text: str) -> list[str]:
     return []
 
 
-def listing_errors(descs: dict[str, str], limit: int = MAX_PACK_LISTING) -> list[str]:
-    total = sum(len(name) + len(desc) for name, desc in descs.items())
+def listing_total(descs: dict[str, str], commands: "dict[str, str] | None" = None) -> int:
+    """Names plus descriptions of skills and commands: they share Claude Code's listing budget."""
+    return sum(len(n) + len(d) for n, d in list(descs.items()) + list((commands or {}).items()))
+
+
+def listing_errors(descs: dict[str, str], commands: "dict[str, str] | None" = None,
+                   limit: int = MAX_PACK_LISTING) -> list[str]:
+    total = listing_total(descs, commands)
     if total > limit:
-        return [f"skill listing is {total} chars of names plus descriptions (max {limit})"]
+        return [f"listing (skills and commands) is {total} chars of names plus descriptions (max {limit})"]
     return []
+
+
+def short_desc_issues(kind: str, desc: str) -> tuple[list[str], list[str]]:
+    """(errors, warnings) for an agent or command description."""
+    aim, top = SHORT_DESC[kind]
+    if len(desc) > top:
+        return [f"{kind} description is {len(desc)} chars (max {top})"], []
+    if len(desc) > aim:
+        return [], [f"{kind} description is {len(desc)} chars (aim for {aim} or less)"]
+    return [], []
+
+
+def not_for_errors(descs: dict[str, str], overlaps: list[dict]) -> list[str]:
+    """A 'Not for ...' clause costs listing space; keep it only where evals record a real overlap."""
+    paired = {o["owner"] for o in overlaps} | {o["other"] for o in overlaps}
+    return [f"{n}: 'Not for' clause, but the skill is in no evals/overlaps.json pair; drop it"
+            for n, d in sorted(descs.items()) if re.search(r"\bnot for\b", d, re.I) and n not in paired]
+
+
+def skill_descs() -> "dict[str, str]":
+    """name -> description of every readable SKILL.md (broken ones are reported by validate_skills)."""
+    out = {}
+    for d in skill_dirs():
+        try:
+            out[d.name] = str(read_md(d / "SKILL.md")[0].get("description", ""))
+        except (OSError, FrontmatterError):
+            continue
+    return out
+
+
+def front_descs(folder: Path) -> dict[str, str]:
+    """name -> description of the agents or commands in a folder (unreadable files are skipped)."""
+    out = {}
+    for md in md_files(folder):
+        try:
+            out[md.stem] = str(read_md(md)[0].get("description", ""))
+        except FrontmatterError:
+            continue
+    return out
+
+
+def check_short_desc(kind: str, md: Path, desc: str) -> None:
+    errs, warns = short_desc_issues(kind, desc)
+    for e in errs:
+        err(md, e)
+    for w in warns:
+        warn(md, w)
 
 
 def body_warnings(lines: int) -> list[str]:
@@ -295,8 +350,10 @@ def validate_skills() -> set[str]:
             else:
                 for e in eval_errors(d.name, evals[d.name], names):
                     err(eval_json, e)
-    for e in listing_errors(descs):
+    for e in listing_errors(descs, front_descs(COMMANDS)):
         err(SKILLS, e)
+    for e in not_for_errors(descs, load_overlaps()):
+        err(SKILLS / e.split(":", 1)[0] / "SKILL.md", e.split(": ", 1)[1])
     for e in overlap_errors(descs, load_overlaps()):
         err(OVERLAPS, e)
     for e in overlap_eval_errors(evals, load_overlaps()):
@@ -337,6 +394,7 @@ def validate_agents(skills: set[str]) -> None:
             continue
         if fm.get("name") != md.stem:
             err(md, "name must equal file name")
+        check_short_desc("agent", md, str(fm.get("description", "")))
         for e in agent_errors(fm, skills):
             err(md, e)
         if not body.strip():
@@ -352,6 +410,7 @@ def validate_commands(skills: set[str]) -> None:
             continue
         if not fm.get("description"):
             err(md, "description is required")
+        check_short_desc("command", md, str(fm.get("description", "")))
         if "$ARGUMENTS" not in body:
             warn(md, "body does not use $ARGUMENTS")
         if not any(s in body for s in skills):
@@ -366,6 +425,9 @@ def main() -> int:
         print(f"ERROR {e}")
     for w in warnings:
         print(f"WARN  {w}")
+    agents = sum(len(n) + len(d) for n, d in front_descs(AGENTS).items())
+    print(f"listing: {listing_total(skill_descs(), front_descs(COMMANDS))} chars of skills and commands "
+          f"(max {MAX_PACK_LISTING}); agents {agents}")
     print(f"\n{len(skills)} skills, {len(md_files(AGENTS))} agents, {len(md_files(COMMANDS))} commands: "
           f"{len(errors)} errors, {len(warnings)} warnings")
     return 1 if errors else 0

@@ -1,7 +1,8 @@
 ---
 name: experimenter
 description: >-
-  Experimenter that writes preregistered experiment cards and runs them reproducibly, logging every run to the ledger. Use to design and execute a planned experiment.
+  Writes preregistered experiment cards and runs them reproducibly, logging
+  every run. Use to design or run experiments.
 access: read-write
 skills: [experiment-design, experiment-run]
 skills_on_demand: [analyze-results]
