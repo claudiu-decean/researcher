@@ -26,7 +26,7 @@ The recipe is from 2019, so each step needs a check against newer guidance befor
 - Running the checks on omni_vision, or explaining its speed error.
 
 ## Evidence (2027-01-01)
-- researcher: 99 tests OK; validator 0 errors, 0 warnings; listing still 2,428 characters; `dist/` unchanged. Trigger evals for `experiment-run`: 3/3 triggered, 0/2 false.
+- researcher: 101 tests OK; validator 0 errors, 0 warnings; listing still 2,428 characters; `dist/` unchanged. Trigger evals for `experiment-run`: 3/3 triggered, 0/2 false.
 - Dry runs (TC6): the card that trains did checks 1–7 in order with a pass criterion each, and chose moving objects for the speed loss. The card that only evaluates skipped them.
 - software_factory: 203 tests OK. The patterns were run on torch 2.16: 7/7 pass on a correct model. A badly scaled final layer, a transposed batch and detached features are each caught by the intended test.
 - Running the patterns showed that the old overfit test failed on a correct model (10 of 50 seeds at or above the 0.05 limit). With lr 3e-2 it passes on all 50; the limit is unchanged.

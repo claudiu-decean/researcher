@@ -17,7 +17,8 @@ metadata:
 # Experiment design
 
 An experiment is a question to reality with a prediction written down first. The card is a
-preregistration: once the first full run starts, everything above `## Results` is frozen.
+preregistration: everything above `## Results` is frozen once the first run of any kind starts. Only
+its Training checks line may be corrected until the first full run.
 
 ## When to use / when not
 - Use: before every run that is not a baseline or a rerun; when the backlog needs ranking.

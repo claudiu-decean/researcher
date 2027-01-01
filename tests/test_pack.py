@@ -202,6 +202,9 @@ class TrainingChecksTest(unittest.TestCase):   # spec 2
         design, results = card.split("## Results")
         self.assertIn("**Training checks:**", design)
         self.assertIn("**Training checks outcome:**", results)
+        skill = (ROOT / "skills/experiment-design/SKILL.md").read_text()
+        for text in (design, skill):   # smoke runs show dev metrics, so they freeze the prediction too
+            self.assertIn("frozen once the first run of any kind starts", " ".join(text.split()))
 
 
 class AdapterTest(unittest.TestCase):

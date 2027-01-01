@@ -71,7 +71,7 @@ Traps to include:
 
 **Other files**
 - `skills/experiment-run/SKILL.md`: step 2 links the reference when the run trains weights; one more line in the definition of done; new `sources` and `verified`; version 1.1.0.
-- `skills/experiment-design/templates/experiment-card.md`: a `Training checks` line under Design for the plan (`n/a` if nothing is trained), and one under Results for the outcome. The plan is frozen once runs start; the outcome goes below the line.
+- `skills/experiment-design/templates/experiment-card.md`: a `Training checks` line under Design for the plan (`n/a` if nothing is trained), and one under Results for the outcome. The card is frozen once the first run of any kind starts, except that the plan line may be corrected until the first full run. The outcome goes below the line.
 - `docs/sources.md`, `evals/experiment-run.json` (expected behavior).
 - `dist/`: run `sync.py`, and commit it if it changes.
 

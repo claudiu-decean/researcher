@@ -14,7 +14,7 @@ again from check 1. Log the attempts with `--tag smoke`. Write the outcome on th
 | 3 | Loss at init | Each loss term is near its chance value, e.g. ln(classes) for softmax | Final layer init, output bias, loss scaling |
 | 4 | Samples do not mix: backpropagate from output i of a batch | The gradient is zero for every other input, and not zero for input i | Reshape or transpose, attention mask |
 | 5 | Overfit 1–10 samples (at least 2 for a contrastive loss) | **Every** loss term reaches its floor and every target metric its best value, not only the total | Targets, matching, detached gradients, a term with a tiny weight, too few steps |
-| 6 | Turn the extras back on, one at a time, in short runs of equal budget on the normal training data | The loss still falls, and the dev metric is not clearly worse than before this extra | The extra just added |
+| 6 | Turn the extras back on, one at a time, in short runs of equal budget on the normal training data | The loss still falls, and the dev metric is not clearly worse than before this extra (a small drop from a regulariser is normal in a short run) | The extra just added |
 | 7 | Baseline with the input zeroed, against the real model, both in short runs of equal budget (once per study) | The real model beats it on the dev metric | Input not used, leakage, shortcuts in the labels |
 
 Passing check 5 is necessary, not sufficient: a wrong model can also memorise a few samples.
