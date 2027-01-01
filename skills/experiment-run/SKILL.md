@@ -6,12 +6,12 @@ description: >-
 license: MIT
 metadata:
   phase: experiment
-  version: 1.0.0
+  version: 1.1.0
   inputs: experiments/E-NNN.md (planned card), code repo, frozen metrics.json
   outputs: ledger.jsonl records, per-item score files, artifacts in the code repo
   next: analyze-results
-  sources: https://karpathy.github.io/2019/04/25/recipe/, https://mlflow.org/docs/latest/ml/tracking/, https://docs.wandb.ai/models/track/config
-  verified: "2026-12-30"
+  sources: https://karpathy.github.io/2019/04/25/recipe/, https://cs231n.github.io/neural-networks-3/, https://mlflow.org/docs/latest/ml/tracking/, https://docs.wandb.ai/models/track/config
+  verified: "2027-01-01"
 ---
 
 # Experiment run
@@ -27,9 +27,11 @@ ledger record alone.
 1. **Preflight.** `python3 scripts/ledger.py check-spec` (the frozen inputs are intact) and
    `check-card E-NNN.md` (the card is complete). Commit the code you will run; a dirty tree is
    recorded as `git_dirty: true` and weakens the result.
-2. **Smoke test.** Run the card's tiny version end to end (a few steps, a few eval items). Following
-   Karpathy's recipe: check the loss at init is sane, overfit one batch, and confirm the metric file is
-   written. Fix the pipeline before spending budget. Log smoke and harness checks with `--tag smoke`
+2. **Smoke test.** Run the card's tiny version end to end (a few steps, a few eval items) and
+   confirm the metric file is written. If the run trains weights, also do the training checks in
+   [references/training-checks.md](references/training-checks.md), in order: loss at init, samples that
+   do not mix, overfitting a few samples until every loss term reaches its floor, and more. Skip them
+   if nothing is trained. Fix the pipeline before spending budget. Log smoke and harness checks with `--tag smoke`
    (or `harness-check`): they are kept but never ranked.
 3. **Run** each arm × seed with the card's fixed budget (steps, tokens, wall clock). Write per-run
    outputs (metrics JSON, per-item scores `id,score`, config) under the code repo's run folder.
@@ -56,7 +58,7 @@ ledger record alone.
 - Use the budget the card states; equal budgets across arms unless budget is the scientific variable.
 
 ## Definition of done
-- [ ] Smoke test passed before the full runs
+- [ ] Smoke test passed before the full runs; training checks too if weights are trained, outcome on the card
 - [ ] Every arm × seed is in the ledger (including failed/killed runs, with reasons)
 - [ ] Per-item score files saved for paired analysis
 - [ ] Card lists the run ids; `leaderboard.md` regenerated
