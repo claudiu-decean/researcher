@@ -164,21 +164,32 @@ class TrainingChecksTest(unittest.TestCase):   # spec 2
         step = body.split("2. **Smoke test.**")[1].split("3. **Run**")[0]
         self.assertIn("(references/training-checks.md)", step)
         self.assertIn("trains weights", step)
+        self.assertIn("Skip them if nothing is trained", " ".join(step.split()))
         self.assertIn("raining checks", body.split("## Definition of done")[1])
 
     def test_checks_are_ordered_with_a_pass_and_a_next_step(self):   # AC1
         rows = re.findall(r"^\| (\d) \|(.+)\|$", self.REF.read_text(), flags=re.M)
         self.assertEqual([n for n, _ in rows], list("1234567"))
-        for n, row in rows:
+        for (n, row), topic in zip(rows, ("seed", "batch", "init", "mix", "overfit", "extras", "zeroed")):
             cells = [c.strip() for c in row.split("|")]
             self.assertEqual(len(cells), 3, n)
             self.assertTrue(all(cells), n)
+            self.assertIn(topic, cells[0].lower(), n)
+        for n in (5, 6):   # checks 6 and 7 compare short runs, so they need a budget and a metric
+            self.assertIn("short", rows[n][1])
+            self.assertIn("dev metric", rows[n][1])
 
     def test_overfit_names_what_to_turn_off_and_checks_every_term(self):   # AC2
         text = self.REF.read_text().lower()
+        extras = text.split("## extras")[1].split("## traps")[0]
         for extra in ("augmentation", "dropout", "drop path", "weight decay", "label smoothing"):
-            self.assertIn(extra, text)
+            self.assertIn(extra, extras)
         self.assertIn("every** loss term", text)
+
+    def test_parts_not_adopted_are_listed_with_a_reason(self):   # AC3
+        rejected = self.REF.read_text().split("## Not adopted")[1].split("\n## ")[0]
+        self.assertIn("batch", rejected)
+        self.assertIn("pretraining", rejected)
 
     def test_every_source_is_registered(self):   # AC3
         known = (ROOT / "docs/sources.md").read_text()

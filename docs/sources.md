@@ -47,6 +47,7 @@ those under *Training checks* on 2027-01-01.
 | Seeds and their limits | PyTorch — https://docs.pytorch.org/docs/stable/notes/randomness.html |
 | Output bias set from the class prior | Lin et al., *Focal Loss* — https://arxiv.org/abs/1708.02002 |
 | Partial-input baselines reveal shortcuts | Poliak et al. — https://arxiv.org/abs/1805.01042 |
+| Batch size is not tuned for validation performance | Tuning Playbook FAQ — https://developers.google.com/machine-learning/guides/deep-learning-tuning-playbook/faq |
 | Self-supervised pretraining works in vision | DINOv3 — https://arxiv.org/abs/2508.10104 |
 
 ## Literature review

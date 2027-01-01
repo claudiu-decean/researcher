@@ -266,6 +266,11 @@ class CardTest(unittest.TestCase):
             text = text.replace(head + "\n", head + "\n" + body + "\n", 1)
         return text
 
+    def test_card_from_before_the_training_checks_still_passes(self):   # spec 2 AC5
+        old = "".join(line for line in self.filled().splitlines(True) if "Training checks" not in line)
+        self.assertNotEqual(old, self.filled())
+        self.assertEqual(self.card(old).returncode, 0, self.card(old).stderr)
+
     def test_filled_card_passes_until_a_run_finishes_without_results(self):
         self.assertEqual(self.card(self.filled()).returncode, 0, self.card(self.filled()).stderr)
         self.t.log("--experiment", "E-001", acc=0.8, f1=0.7, latency=1)

@@ -29,9 +29,8 @@ ledger record alone.
    recorded as `git_dirty: true` and weakens the result.
 2. **Smoke test.** Run the card's tiny version end to end (a few steps, a few eval items) and
    confirm the metric file is written. If the run trains weights, also do the training checks in
-   [references/training-checks.md](references/training-checks.md), in order: loss at init, samples that
-   do not mix, overfitting a few samples until every loss term reaches its floor, and more. Skip them
-   if nothing is trained. Fix the pipeline before spending budget. Log smoke and harness checks with `--tag smoke`
+   [references/training-checks.md](references/training-checks.md), in order. Skip them if nothing is
+   trained. Fix the pipeline before spending budget. Log smoke and harness checks with `--tag smoke`
    (or `harness-check`): they are kept but never ranked.
 3. **Run** each arm × seed with the card's fixed budget (steps, tokens, wall clock). Write per-run
    outputs (metrics JSON, per-item scores `id,score`, config) under the code repo's run folder.

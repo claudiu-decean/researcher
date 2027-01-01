@@ -26,7 +26,7 @@
 - **Refuted if:** <e.g. CI upper bound below the MDE>
 - **Inconclusive:** <otherwise; next step: more seeds / bigger effect / drop>
 
-<!-- Everything above is frozen once the first run starts. Append below only. -->
+<!-- Everything above is frozen once the first full run starts (smoke runs do not count). Append below only. -->
 
 ## Results
 - **Runs:** <R-NNNN, …> · **Verdict:** <confirmed | refuted | inconclusive>
