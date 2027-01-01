@@ -1,0 +1,11 @@
+{
+  "issue": 3,
+  "issue_url": "https://github.com/claudiu-decean/researcher/issues/3",
+  "mode": "checklist",
+  "sub_issues": [],
+  "repo": "claudiu-decean/researcher",
+  "type": "feat",
+  "complete": true,
+  "branch": "feat/3-flow-rules",
+  "worktree": "/Users/claudiudecean/work/repos/researcher.worktrees/3-flow-rules"
+}

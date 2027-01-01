@@ -36,3 +36,10 @@ then commit `dist/` together with the sources.
 - Every best-practice claim in a skill cites a checked https source in `metadata.sources` (+ `verified`)
   or in `docs/sources.md`.
 - Use Conventional Commits.
+
+## Flow
+- Start non-trivial work with the `factory-workflow` skill (from software_factory), also for changes to
+  skills and when you work from another repo. Specs live in `docs/specs/<id>/`.
+- Open PRs only with `factory-github-flow`, never with `gh pr create`. Every PR gets a review by a
+  separate reviewer agent before the merge; this file is the user's request for it, so do not ask again.
+  If you skip a step, say so.
