@@ -238,6 +238,16 @@ class AdapterTest(unittest.TestCase):
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
 
+class FlowRulesTest(unittest.TestCase):   # spec 3
+    def test_agents_md_has_the_flow_rules(self):
+        text = " ".join((ROOT / "AGENTS.md").read_text().split())
+        for needle in ("Start non-trivial work with the `factory-workflow` skill",
+                       "Open PRs only with `factory-github-flow`, never with `gh pr create`",
+                       "separate reviewer agent before the merge", "this file is the user's request for it",
+                       "If you skip a step, say so", "stop before the PR and tell the user"):
+            self.assertIn(needle, text)
+
+
 class LibTest(unittest.TestCase):
     def test_reports_root_precedence(self):
         import os
