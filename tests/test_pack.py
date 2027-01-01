@@ -1,5 +1,6 @@
 """Pack-level rules: validator, listing and context budgets, adapters, single-owner procedures."""
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -152,6 +153,58 @@ class BudgetTest(unittest.TestCase):
             for needle, allowed in owners.items():
                 if needle in body:
                     self.assertIn(d.name, allowed, f"{d.name} restates {needle!r}")
+
+
+class TrainingChecksTest(unittest.TestCase):   # spec 2
+    SKILL = ROOT / "skills/experiment-run"
+    REF = SKILL / "references/training-checks.md"
+
+    def test_smoke_step_links_the_checks_only_for_runs_that_train(self):   # AC1, AC4
+        body = (self.SKILL / "SKILL.md").read_text()
+        step = body.split("2. **Smoke test.**")[1].split("3. **Run**")[0]
+        self.assertIn("(references/training-checks.md)", step)
+        self.assertIn("trains weights", step)
+        self.assertIn("Skip them if nothing is trained", " ".join(step.split()))
+        self.assertIn("raining checks", body.split("## Definition of done")[1])
+
+    def test_checks_are_ordered_with_a_pass_and_a_next_step(self):   # AC1
+        rows = re.findall(r"^\| (\d) \|(.+)\|$", self.REF.read_text(), flags=re.M)
+        self.assertEqual([n for n, _ in rows], list("1234567"))
+        for (n, row), topic in zip(rows, ("seed", "batch", "init", "mix", "overfit", "extras", "zeroed")):
+            cells = [c.strip() for c in row.split("|")]
+            self.assertEqual(len(cells), 3, n)
+            self.assertTrue(all(cells), n)
+            self.assertIn(topic, cells[0].lower(), n)
+        for n in (5, 6):   # checks 6 and 7 compare short runs, so they need a budget and a metric
+            self.assertIn("short", rows[n][1])
+            self.assertIn("dev metric", rows[n][1])
+
+    def test_overfit_names_what_to_turn_off_and_checks_every_term(self):   # AC2
+        text = self.REF.read_text().lower()
+        extras = text.split("## extras")[1].split("## traps")[0]
+        for extra in ("augmentation", "dropout", "drop path", "weight decay", "label smoothing"):
+            self.assertIn(extra, extras)
+        self.assertIn("every** loss term", text)
+
+    def test_parts_not_adopted_are_listed_with_a_reason(self):   # AC3
+        rejected = self.REF.read_text().split("## Not adopted")[1].split("\n## ")[0]
+        self.assertIn("batch", rejected)
+        self.assertIn("pretraining", rejected)
+
+    def test_every_source_is_registered(self):   # AC3
+        known = (ROOT / "docs/sources.md").read_text()
+        urls = re.findall(r"https://[^\s)|,`]+", self.REF.read_text())
+        self.assertGreaterEqual(len(urls), 6)
+        self.assertEqual([u for u in urls if u not in known], [])
+
+    def test_card_plans_and_records_the_checks(self):   # AC5
+        card = (ROOT / "skills/experiment-design/templates/experiment-card.md").read_text()
+        design, results = card.split("## Results")
+        self.assertIn("**Training checks:**", design)
+        self.assertIn("**Training checks outcome:**", results)
+        skill = (ROOT / "skills/experiment-design/SKILL.md").read_text()
+        for text in (design, skill):   # smoke runs show dev metrics, so they freeze the prediction too
+            self.assertIn("frozen once the first run of any kind starts", " ".join(text.split()))
 
 
 class AdapterTest(unittest.TestCase):

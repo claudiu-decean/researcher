@@ -19,16 +19,18 @@
 - **Baseline / control:** <run id>
 - **Seeds:** <k> · **Budget:** <GPU-hours / wall clock> · **Abort rule:** <e.g. loss NaN or dev score < baseline − 0.1 after 20% of steps>
 - **Smoke test:** <tiny run that proves the pipeline works end to end>
+- **Training checks:** <samples to overfit and the floor of each loss term, or n/a if nothing is trained>
 
 ## Decision rule
 - **Confirmed if:** <e.g. paired 95% CI of Δaccuracy above 0 and Δscore ≥ MDE, no guardrail breach>
 - **Refuted if:** <e.g. CI upper bound below the MDE>
 - **Inconclusive:** <otherwise; next step: more seeds / bigger effect / drop>
 
-<!-- Everything above is frozen once the first run starts. Append below only. -->
+<!-- Everything above is frozen once the first run of any kind starts. Only the Training checks line may be corrected until the first full run. Append below only. -->
 
 ## Results
 - **Runs:** <R-NNNN, …> · **Verdict:** <confirmed | refuted | inconclusive>
+- **Training checks outcome:** <each check: pass or what was fixed, or n/a>
 - **Observed vs predicted:** <numbers with CI (stats.py)>
 - **Surprises:** <anything unexpected, incl. slices>
 - **Deviations from plan:** <none | what changed and why>

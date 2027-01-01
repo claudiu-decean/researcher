@@ -1,6 +1,7 @@
 # Sources
 
-The practices in this pack and where they come from. All links checked on 2026-12-30.
+The practices in this pack and where they come from. All links checked on 2026-12-30;
+those under *Training checks* on 2027-01-01.
 
 ## Research process and autonomous research agents
 | Practice | Source |
@@ -35,6 +36,19 @@ The practices in this pack and where they come from. All links checked on 2026-1
 | Sources of variance in benchmarks | Bouthillier et al. — https://arxiv.org/abs/2103.03098 |
 | Preregistration | Center for Open Science — https://www.cos.io/initiatives/prereg |
 | Run tracking data models | MLflow Tracking — https://mlflow.org/docs/latest/ml/tracking/ ; W&B config — https://docs.wandb.ai/models/track/config |
+
+## Training checks
+| Practice | Source |
+|---|---|
+| Loss at init, overfit a tiny subset without regularisation | CS231n — https://cs231n.github.io/neural-networks-3/ |
+| Check the data and overfit one batch before tuning | Hugging Face LLM course — https://huggingface.co/learn/llm-course/chapter8/4 |
+| Start simple, overfit a single batch | Full Stack Deep Learning — https://fullstackdeeplearning.com/spring2021/lecture-7/ |
+| `overfit_batches` | Lightning — https://lightning.ai/docs/pytorch/latest/debug/debugging_intermediate.html |
+| Seeds and their limits | PyTorch — https://docs.pytorch.org/docs/stable/notes/randomness.html |
+| Output bias set from the class prior | Lin et al., *Focal Loss* — https://arxiv.org/abs/1708.02002 |
+| Partial-input baselines reveal shortcuts | Poliak et al. — https://arxiv.org/abs/1805.01042 |
+| Batch size is not tuned for validation performance | Tuning Playbook FAQ — https://developers.google.com/machine-learning/guides/deep-learning-tuning-playbook/faq |
+| Self-supervised pretraining works in vision | DINOv3 — https://arxiv.org/abs/2508.10104 |
 
 ## Literature review
 | Practice | Source |

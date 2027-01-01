@@ -17,6 +17,7 @@
   ],
   "expected_behavior": [
     "Runs a smoke test first",
+    "If the run trains weights, does the training checks in order and requires every loss term to reach its floor; skips them if nothing is trained",
     "Logs every run (FINISHED, FAILED, KILLED) with ledger.py log",
     "Keeps the card's design and equal budgets",
     "Regenerates leaderboard.md"
