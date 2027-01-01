@@ -154,14 +154,6 @@ class BudgetTest(unittest.TestCase):
                     self.assertIn(d.name, allowed, f"{d.name} restates {needle!r}")
 
 
-class FlowRulesTest(unittest.TestCase):   # spec 3
-    def test_agents_md_has_the_flow_rules(self):
-        text = " ".join((ROOT / "AGENTS.md").read_text().split())
-        for needle in ("factory-workflow", "factory-github-flow", "never with `gh pr create`",
-                       "separate reviewer agent", "this file is the user's request for it"):
-            self.assertIn(needle, text)
-
-
 class AdapterTest(unittest.TestCase):
     def test_dist_is_fresh(self):
         res = subprocess.run([sys.executable, str(ROOT / "scripts/sync.py"), "--check"], capture_output=True, text=True)
@@ -191,6 +183,16 @@ class AdapterTest(unittest.TestCase):
                                  capture_output=True, text=True)
             self.assertEqual(res.returncode, 0, res.stderr)
             self.assertEqual(list(Path(tmp).iterdir()), [])
+
+
+class FlowRulesTest(unittest.TestCase):   # spec 3
+    def test_agents_md_has_the_flow_rules(self):
+        text = " ".join((ROOT / "AGENTS.md").read_text().split())
+        for needle in ("Start non-trivial work with the `factory-workflow` skill",
+                       "Open PRs only with `factory-github-flow`, never with `gh pr create`",
+                       "separate reviewer agent before the merge", "this file is the user's request for it",
+                       "If you skip a step, say so", "stop before the PR and tell the user"):
+            self.assertIn(needle, text)
 
 
 class LibTest(unittest.TestCase):

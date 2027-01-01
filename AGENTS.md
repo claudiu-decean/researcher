@@ -43,3 +43,5 @@ then commit `dist/` together with the sources.
 - Open PRs only with `factory-github-flow`, never with `gh pr create`. Every PR gets a review by a
   separate reviewer agent before the merge; this file is the user's request for it, so do not ask again.
   If you skip a step, say so.
+- If these skills are not installed, read them in `~/work/repos/software_factory/skills/`. If that is
+  missing too, stop before the PR and tell the user.
